@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import employeeRoutes from "./routes/employeeRoutes";
+import insightsRoutes from "./routes/insightsRoutes";
 
 const app = express();
 
@@ -14,6 +15,7 @@ app.get("/", (_req, res) => {
 });
 
 app.use("/employees", employeeRoutes);
+app.use("/insights", insightsRoutes);
 
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
