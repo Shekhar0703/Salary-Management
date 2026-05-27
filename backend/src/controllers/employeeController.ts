@@ -2,13 +2,36 @@ import { Request, Response } from "express";
 import prisma from "../lib/prisma";
 
 export const getEmployees = async (
-  _req: Request,
+  req: Request,
   res: Response
 ) => {
   try {
-    const employees = await prisma.employee.findMany();
+    const page = Number(req.query.page) || 1;
+    const limit = Number(req.query.limit) || 10;
+    const search = (req.query.search as string) || undefined;
+    const country = (req.query.country as string) || undefined;
 
-    res.json(employees);
+    const where: any = {};
+    if (search) {
+      where.OR = [
+        { fullName: { contains: search } },
+        { jobTitle: { contains: search } },
+      ];
+    }
+    if (country) {
+      where.country = country;
+    }
+
+    const total = await prisma.employee.count({ where });
+
+    const employees = await prisma.employee.findMany({
+      where,
+      skip: (page - 1) * limit,
+      take: limit,
+      orderBy: { id: "asc" },
+    });
+
+    res.json({ data: employees, total });
   } catch (error) {
     res.status(500).json({
       error: "Failed to fetch employees"

@@ -20,39 +20,31 @@ type Employee = {
 };
 
 export default function Dashboard() {
-  const [employees, setEmployees] = useState<Employee[]>([]);
+  const [metrics, setMetrics] = useState({ total: 0, avg: 0, min: 0, max: 0 });
+  const [salaryByCountry, setSalaryByCountry] = useState<any[]>([]);
+  const [salaryByJob, setSalaryByJob] = useState<any[]>([]);
 
   useEffect(() => {
     axios
-      .get<Employee[]>("http://localhost:5000/employees")
-      .then((res) => setEmployees(res.data))
-      .catch(() => setEmployees([]));
+      .get("http://localhost:5000/insights/summary")
+      .then((res) => setMetrics({ total: res.data.total, avg: res.data.avgSalary, min: res.data.minSalary, max: res.data.maxSalary }))
+      .catch(() => setMetrics({ total: 0, avg: 0, min: 0, max: 0 }));
+
+    axios
+      .get("http://localhost:5000/insights/by-country")
+      .then((res) => setSalaryByCountry(res.data.map((r: any) => ({ country: r.country, avg: r.avgSalary }))))
+      .catch(() => setSalaryByCountry([]));
+
+    axios
+      .get("http://localhost:5000/insights/by-job")
+      .then((res) => setSalaryByJob(res.data.map((r: any) => ({ job: r.jobTitle || r.job, avg: r.avgSalary }))))
+      .catch(() => setSalaryByJob([]));
   }, []);
 
-  const total = employees.length;
-  const avg = total ? employees.reduce((s, e) => s + e.salary, 0) / total : 0;
-  const max = total ? Math.max(...employees.map((e) => e.salary)) : 0;
-  const min = total ? Math.min(...employees.map((e) => e.salary)) : 0;
-
-  const salaryByCountry = useMemo(() => {
-    const map: Record<string, { country: string; total: number; count: number }> = {};
-    employees.forEach((e) => {
-      if (!map[e.country]) map[e.country] = { country: e.country, total: 0, count: 0 };
-      map[e.country].total += e.salary;
-      map[e.country].count += 1;
-    });
-    return Object.values(map).map((v) => ({ country: v.country, avg: v.total / v.count }));
-  }, [employees]);
-
-  const salaryByJob = useMemo(() => {
-    const map: Record<string, { job: string; total: number; count: number }> = {};
-    employees.forEach((e) => {
-      if (!map[e.jobTitle]) map[e.jobTitle] = { job: e.jobTitle, total: 0, count: 0 };
-      map[e.jobTitle].total += e.salary;
-      map[e.jobTitle].count += 1;
-    });
-    return Object.values(map).map((v) => ({ job: v.job, avg: v.total / v.count }));
-  }, [employees]);
+  const total = metrics.total;
+  const avg = metrics.avg;
+  const max = metrics.max;
+  const min = metrics.min;
 
   return (
     <div>

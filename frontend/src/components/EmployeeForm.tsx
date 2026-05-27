@@ -71,6 +71,8 @@ export default function EmployeeForm({ open, onClose, onSaved, initial }: Props)
     }
   };
 
+  const isValid = form.fullName.trim() !== "" && form.jobTitle.trim() !== "" && form.country.trim() !== "" && form.salary.trim() !== "" && !isNaN(Number(form.salary));
+
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
       <DialogTitle>{initial ? "Edit Employee" : "Add Employee"}</DialogTitle>
@@ -102,7 +104,7 @@ export default function EmployeeForm({ open, onClose, onSaved, initial }: Props)
       </DialogContent>
       <DialogActions>
         <Button onClick={onClose}>Cancel</Button>
-        <Button onClick={handleSubmit} variant="contained">
+        <Button onClick={handleSubmit} variant="contained" disabled={!isValid}>
           Save
         </Button>
       </DialogActions>

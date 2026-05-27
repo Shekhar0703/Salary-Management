@@ -10,6 +10,12 @@ import {
   Paper,
   Button,
   Stack,
+  TextField,
+  Select,
+  MenuItem,
+  TablePagination,
+  FormControl,
+  InputLabel,
 } from "@mui/material";
 import axios from "axios";
 import EmployeeForm from "../components/EmployeeForm";
@@ -29,14 +35,26 @@ export default function Employees() {
   const [loading, setLoading] = useState(false);
   const [openForm, setOpenForm] = useState(false);
   const [editing, setEditing] = useState<Employee | null>(null);
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [total, setTotal] = useState(0);
+  const [search, setSearch] = useState("");
+  const [countryFilter, setCountryFilter] = useState<string | undefined>(undefined);
+  const [countries, setCountries] = useState<string[]>([]);
 
-  const fetchEmployees = async () => {
+  const fetchEmployees = async (pageIndex = page, limit = rowsPerPage) => {
     setLoading(true);
     try {
-      const res = await axios.get<Employee[]>("http://localhost:5000/employees");
-      setEmployees(res.data);
+      const params: any = { page: pageIndex + 1, limit };
+      if (search) params.search = search;
+      if (countryFilter) params.country = countryFilter;
+
+      const res = await axios.get("http://localhost:5000/employees", { params });
+      setEmployees(res.data.data);
+      setTotal(res.data.total ?? 0);
     } catch (err) {
       setEmployees([]);
+      setTotal(0);
     } finally {
       setLoading(false);
     }
@@ -44,6 +62,11 @@ export default function Employees() {
 
   useEffect(() => {
     fetchEmployees();
+    // load country options for filter
+    axios
+      .get("http://localhost:5000/insights/by-country")
+      .then((res) => setCountries(res.data.map((c: any) => c.country)))
+      .catch(() => setCountries([]));
   }, []);
 
   const handleAdd = () => {
@@ -66,6 +89,30 @@ export default function Employees() {
     }
   };
 
+  const handleChangePage = (_: any, newPage: number) => {
+    setPage(newPage);
+    fetchEmployees(newPage, rowsPerPage);
+  };
+
+  const handleChangeRowsPerPage = (event: any) => {
+    const newLimit = parseInt(event.target.value, 10);
+    setRowsPerPage(newLimit);
+    setPage(0);
+    fetchEmployees(0, newLimit);
+  };
+
+  const handleSearch = (value: string) => {
+    setSearch(value);
+    setPage(0);
+    fetchEmployees(0, rowsPerPage);
+  };
+
+  const handleCountryFilter = (value: string | undefined) => {
+    setCountryFilter(value);
+    setPage(0);
+    fetchEmployees(0, rowsPerPage);
+  };
+
   return (
     <div>
       <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
@@ -73,6 +120,22 @@ export default function Employees() {
         <Button variant="contained" onClick={handleAdd}>
           Add Employee
         </Button>
+      </Stack>
+
+      <Stack direction="row" spacing={2} sx={{ mb: 2 }}>
+        <TextField placeholder="Search name or job" value={search} onChange={(e) => handleSearch(e.target.value)} size="small" />
+
+        <FormControl size="small" sx={{ minWidth: 160 }}>
+          <InputLabel>Country</InputLabel>
+          <Select label="Country" value={countryFilter ?? ""} onChange={(e) => handleCountryFilter(e.target.value || undefined)}>
+            <MenuItem value="">All</MenuItem>
+            {countries.map((c) => (
+              <MenuItem key={c} value={c}>
+                {c}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
       </Stack>
 
       <TableContainer component={Paper}>
@@ -110,6 +173,15 @@ export default function Employees() {
           </TableBody>
         </Table>
       </TableContainer>
+
+      <TablePagination
+        component="div"
+        count={total}
+        page={page}
+        onPageChange={handleChangePage}
+        rowsPerPage={rowsPerPage}
+        onRowsPerPageChange={handleChangeRowsPerPage}
+      />
 
       <EmployeeForm open={openForm} onClose={() => setOpenForm(false)} onSaved={fetchEmployees} initial={editing ?? undefined} />
     </div>
