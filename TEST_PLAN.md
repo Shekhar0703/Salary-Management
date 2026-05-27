@@ -82,8 +82,13 @@ Document the verification process for the salary management tool, including back
 
 ### API Smoke Test
 
+- `GET /employees` returned an empty employee list initially
+- `POST /employees` successfully created a new employee
+- `PATCH /employees/:id` successfully updated the created employee
+- `DELETE /employees/:id` successfully removed the created employee
+- `GET /employees` returned the remaining employee list after delete
 - `GET /insights/summary` returned valid summary JSON
-- `GET /employees` returned valid employee list JSON
+- `GET /insights/by-job` returned valid job insights JSON
 
 ## Notes
 
