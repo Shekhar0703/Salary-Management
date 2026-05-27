@@ -16,6 +16,31 @@ export const getEmployees = async (
   }
 };
 
+export const getEmployeeById = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const id = Number(req.params.id);
+
+    const employee = await prisma.employee.findUnique({
+      where: { id }
+    });
+
+    if (!employee) {
+      return res.status(404).json({
+        error: "Employee not found"
+      });
+    }
+
+    res.json(employee);
+  } catch (error) {
+    res.status(500).json({
+      error: "Failed to fetch employee"
+    });
+  }
+};
+
 export const createEmployee = async (
   req: Request,
   res: Response
@@ -56,6 +81,60 @@ export const createEmployee = async (
   } catch (error) {
     res.status(500).json({
       error: "Failed to create employee"
+    });
+  }
+};
+
+export const updateEmployee = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const id = Number(req.params.id);
+    const {
+      fullName,
+      jobTitle,
+      country,
+      salary,
+      department,
+      employmentType
+    } = req.body;
+
+    const employee = await prisma.employee.update({
+      where: { id },
+      data: {
+        fullName,
+        jobTitle,
+        country,
+        salary,
+        department,
+        employmentType
+      }
+    });
+
+    res.json(employee);
+  } catch (error) {
+    res.status(500).json({
+      error: "Failed to update employee"
+    });
+  }
+};
+
+export const deleteEmployee = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const id = Number(req.params.id);
+
+    await prisma.employee.delete({
+      where: { id }
+    });
+
+    res.status(204).send();
+  } catch (error) {
+    res.status(500).json({
+      error: "Failed to delete employee"
     });
   }
 };
