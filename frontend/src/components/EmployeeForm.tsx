@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import type { ChangeEvent } from "react";
 import {
   Dialog,
   DialogTitle,
@@ -6,9 +7,10 @@ import {
   DialogActions,
   TextField,
   Button,
-  Grid,
+  Box,
 } from "@mui/material";
 import axios from "axios";
+import { API_BASE } from "../api";
 
 type Props = {
   open: boolean;
@@ -46,6 +48,10 @@ export default function EmployeeForm({ open, onClose, onSaved, initial }: Props)
     setForm((s) => ({ ...s, [key]: value }));
   };
 
+  const handleInputChange = (key: string) => (event: ChangeEvent<HTMLInputElement>) => {
+    handleChange(key, event.target.value);
+  };
+
   const handleSubmit = async () => {
     const payload = {
       fullName: form.fullName,
@@ -58,9 +64,9 @@ export default function EmployeeForm({ open, onClose, onSaved, initial }: Props)
 
     try {
       if (initial && initial.id) {
-        await axios.patch(`http://localhost:5000/employees/${initial.id}`, payload);
+        await axios.patch(`${API_BASE}/employees/${initial.id}`, payload);
       } else {
-        await axios.post(`http://localhost:5000/employees`, payload);
+        await axios.post(`${API_BASE}/employees`, payload);
       }
 
       onSaved();
@@ -77,30 +83,14 @@ export default function EmployeeForm({ open, onClose, onSaved, initial }: Props)
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
       <DialogTitle>{initial ? "Edit Employee" : "Add Employee"}</DialogTitle>
       <DialogContent>
-        <Grid container spacing={2} sx={{ mt: 1 }}>
-          <Grid item xs={12} sm={6}>
-            <TextField label="Full name" value={form.fullName} onChange={(e) => handleChange("fullName", e.target.value)} fullWidth />
-          </Grid>
-          <Grid item xs={12} sm={6}>
-            <TextField label="Job title" value={form.jobTitle} onChange={(e) => handleChange("jobTitle", e.target.value)} fullWidth />
-          </Grid>
-
-          <Grid item xs={12} sm={6}>
-            <TextField label="Country" value={form.country} onChange={(e) => handleChange("country", e.target.value)} fullWidth />
-          </Grid>
-
-          <Grid item xs={12} sm={6}>
-            <TextField label="Department" value={form.department} onChange={(e) => handleChange("department", e.target.value)} fullWidth />
-          </Grid>
-
-          <Grid item xs={12} sm={6}>
-            <TextField label="Employment Type" value={form.employmentType} onChange={(e) => handleChange("employmentType", e.target.value)} fullWidth />
-          </Grid>
-
-          <Grid item xs={12} sm={6}>
-            <TextField label="Salary" value={form.salary} onChange={(e) => handleChange("salary", e.target.value)} fullWidth />
-          </Grid>
-        </Grid>
+        <Box sx={{ display: "grid", gap: 2, mt: 1, gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))" }}>
+          <TextField label="Full name" value={form.fullName} onChange={handleInputChange("fullName")} fullWidth />
+          <TextField label="Job title" value={form.jobTitle} onChange={handleInputChange("jobTitle")} fullWidth />
+          <TextField label="Country" value={form.country} onChange={handleInputChange("country")} fullWidth />
+          <TextField label="Department" value={form.department} onChange={handleInputChange("department")} fullWidth />
+          <TextField label="Employment Type" value={form.employmentType} onChange={handleInputChange("employmentType")} fullWidth />
+          <TextField label="Salary" value={form.salary} onChange={handleInputChange("salary")} fullWidth />
+        </Box>
       </DialogContent>
       <DialogActions>
         <Button onClick={onClose}>Cancel</Button>

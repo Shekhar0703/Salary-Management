@@ -1,5 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ChangeEvent } from "react";
+import type { SelectChangeEvent } from "@mui/material";
 import {
+  Box,
   Typography,
   Table,
   TableBody,
@@ -9,16 +11,17 @@ import {
   TableRow,
   Paper,
   Button,
-  Stack,
   TextField,
   Select,
   MenuItem,
   TablePagination,
   FormControl,
   InputLabel,
+  Stack,
 } from "@mui/material";
 import axios from "axios";
 import EmployeeForm from "../components/EmployeeForm";
+import { API_BASE } from "../api";
 
 type Employee = {
   id: number;
@@ -49,7 +52,7 @@ export default function Employees() {
       if (search) params.search = search;
       if (countryFilter) params.country = countryFilter;
 
-      const res = await axios.get("http://localhost:5000/employees", { params });
+      const res = await axios.get(`${API_BASE}/employees`, { params });
       setEmployees(res.data.data);
       setTotal(res.data.total ?? 0);
     } catch (err) {
@@ -64,7 +67,7 @@ export default function Employees() {
     fetchEmployees();
     // load country options for filter
     axios
-      .get("http://localhost:5000/insights/by-country")
+      .get(`${API_BASE}/insights/by-country`)
       .then((res) => setCountries(res.data.map((c: any) => c.country)))
       .catch(() => setCountries([]));
   }, []);
@@ -82,7 +85,7 @@ export default function Employees() {
   const handleDelete = async (employee: Employee) => {
     if (!confirm(`Delete ${employee.fullName}?`)) return;
     try {
-      await axios.delete(`http://localhost:5000/employees/${employee.id}`);
+      await axios.delete(`${API_BASE}/employees/${employee.id}`);
       fetchEmployees();
     } catch (err) {
       console.error(err);
@@ -115,19 +118,28 @@ export default function Employees() {
 
   return (
     <div>
-      <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
+      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 2, flexWrap: "wrap", gap: 2 }}>
         <Typography variant="h4">Employees</Typography>
         <Button variant="contained" onClick={handleAdd}>
           Add Employee
         </Button>
-      </Stack>
+      </Box>
 
-      <Stack direction="row" spacing={2} sx={{ mb: 2 }}>
-        <TextField placeholder="Search name or job" value={search} onChange={(e) => handleSearch(e.target.value)} size="small" />
+      <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2, mb: 2 }}>
+        <TextField
+          placeholder="Search name or job"
+          value={search}
+          onChange={(e: ChangeEvent<HTMLInputElement>) => handleSearch(e.target.value)}
+          size="small"
+        />
 
         <FormControl size="small" sx={{ minWidth: 160 }}>
           <InputLabel>Country</InputLabel>
-          <Select label="Country" value={countryFilter ?? ""} onChange={(e) => handleCountryFilter(e.target.value || undefined)}>
+          <Select
+            label="Country"
+            value={countryFilter ?? ""}
+            onChange={(e: SelectChangeEvent<string>) => handleCountryFilter(e.target.value || undefined)}
+          >
             <MenuItem value="">All</MenuItem>
             {countries.map((c) => (
               <MenuItem key={c} value={c}>
@@ -136,8 +148,13 @@ export default function Employees() {
             ))}
           </Select>
         </FormControl>
-      </Stack>
+      </Box>
 
+      {loading ? (
+        <Typography variant="body1" sx={{ mb: 2 }}>
+          Loading employees...
+        </Typography>
+      ) : null}
       <TableContainer component={Paper}>
         <Table>
           <TableHead>
