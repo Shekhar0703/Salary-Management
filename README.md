@@ -27,6 +27,14 @@ Run with Docker
 docker-compose up --build
 ```
 
+Verification
+
+- Backend tests: `cd backend && npm test`
+- Frontend build: `cd frontend && npm run build`
+- Local dev:
+  - backend: `http://localhost:5000`
+  - frontend: `http://localhost:5173`
+
 Notes
 
 - The backend uses SQLite (file at `backend/prisma/dev.db`). The compose file mounts that file into the container so seeded data is preserved locally.
