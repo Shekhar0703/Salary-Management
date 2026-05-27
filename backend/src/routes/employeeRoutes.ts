@@ -1,11 +1,14 @@
 import express from "express";
 
+import {
+  getEmployees,
+  createEmployee
+} from "../controllers/employeeController";
+
 const router = express.Router();
 
-router.get("/", (_req, res) => {
-  res.json({
-    message: "Employee route working"
-  });
-});
+router.get("/", getEmployees);
+
+router.post("/", createEmployee);
 
 export default router;
