@@ -1,0 +1,17 @@
+version: '3.8'
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./backend/prisma:/app/prisma
+      - ./backend/prisma/dev.db:/app/prisma/dev.db
+    environment:
+      - NODE_ENV=production
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:80"
+    environment:
+      - NODE_ENV=production
